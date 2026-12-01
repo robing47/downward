@@ -202,6 +202,7 @@ public:
 template<typename T>
 class TypedEnumPlugin : public EnumPlugin {
 public:
+//also name + description
     TypedEnumPlugin(
         std::initializer_list<std::pair<std::string, std::string>> enum_values)
         : EnumPlugin(

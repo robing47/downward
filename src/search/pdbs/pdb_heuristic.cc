@@ -4,6 +4,7 @@
 #include "../utils/markup.h"
 #include "loes_pdb.h"
 #include "loes_pdb_ir.h"
+#include "pdb_enums.h"
 
 #include <limits>
 #include <memory>
@@ -20,22 +21,11 @@ static shared_ptr<PatternDatabase> get_pdb_from_generator(
 
 PDBHeuristic::PDBHeuristic(
     const shared_ptr<AbstractTask> &task,
-    const shared_ptr<PatternGenerator> &pattern, bool use_loes, bool use_inverse_relation, bool cache_estimates,
+    const shared_ptr<PatternGenerator> &pattern, PDBOptions pdb_option, bool cache_estimates,
     const string &description, utils::Verbosity verbosity)
     : Heuristic(task, cache_estimates, description, verbosity),
-      pdb(get_pdb_from_generator(task, pattern))
-{
-//TODO use enums instead of bools
-    if (use_inverse_relation) {
-        pdb = make_shared<IRLOESPatternDatabase>(
-            Projection(pdb->get_projection()), pdb->get_distances());
-        log << "using inverse relation loes" << endl;
-    } else if (use_loes) {
-        pdb = make_shared<LOESPatternDatabase>(
-            Projection(pdb->get_projection()), pdb->get_distances());
-        log << "using loes" << endl;
-    }
-}
+      pdb(make_pattern_database(get_pdb_from_generator(task, pattern), pdb_option))
+{}
 
 int PDBHeuristic::compute_heuristic(const State &ancestor_state) {
     State state = convert_ancestor_state(ancestor_state);
@@ -75,8 +65,7 @@ public:
 
         add_option<shared_ptr<TaskIndependentPatternGenerator>>(
             "pattern", "pattern generation method", "greedy()");
-        add_option<bool>("loes", "store the PDB as loes", "false");
-		add_option<bool>("inverse_relation", "store the PDB as loes (inverse relation variant)", "false");
+        add_pdb_options_to_feature(*this);
         add_heuristic_options_to_feature(*this, "pdb");
 
         document_language_support("action costs", "supported");
@@ -94,8 +83,7 @@ public:
         return components::make_auto_task_independent_component<
             PDBHeuristic, Evaluator>(
             opts.get<shared_ptr<TaskIndependentPatternGenerator>>("pattern"),
-			opts.get<bool>("loes"),
-			opts.get<bool>("inverse_relation"),
+			opts.get<PDBOptions>("variant"),
             get_heuristic_arguments_from_options(opts));
     }
 };

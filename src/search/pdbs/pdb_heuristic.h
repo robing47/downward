@@ -2,7 +2,7 @@
 #define PDBS_PDB_HEURISTIC_H
 
 #include "pattern_generator.h"
-
+#include "pdb_enums.h"
 #include "../heuristic.h"
 
 namespace pdbs {
@@ -29,7 +29,7 @@ public:
     PDBHeuristic(
         const std::shared_ptr<AbstractTask> &task,
         const std::shared_ptr<PatternGenerator> &pattern_generator,
-        bool use_loes, bool use_inverse_relation, bool cache_estimates, const std::string &description,
+        PDBOptions pdb_option, bool cache_estimates, const std::string &description,
         utils::Verbosity verbosity);
 };
 }
