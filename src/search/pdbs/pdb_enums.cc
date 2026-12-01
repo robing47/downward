@@ -33,7 +33,7 @@ std::shared_ptr<PatternDatabase> make_pattern_database(const std::shared_ptr<Pat
 static plugins::TypedEnumPlugin<PDBOptions> enum_plugin(
     {{"array", "store the h-values in an array"},
      {"loes", "store states in an loes"},
-    {"ir_loes", "store states in loes (inverse relation variant)"}});
+    {"loes_ir", "store states in loes (inverse relation variant)"}});
 
 }
 

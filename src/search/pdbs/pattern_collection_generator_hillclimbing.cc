@@ -6,6 +6,7 @@
 #include "pattern_database_factory.h"
 #include "utils.h"
 #include "validation.h"
+#include "pdb_enums.h"
 
 #include "../plugins/plugin.h"
 #include "../task_utils/causal_graph.h"
@@ -658,7 +659,7 @@ public:
 
         return components::make_auto_task_independent_component<
             CanonicalPDBsHeuristic, Evaluator>(
-            pgh, opts.get<double>("max_time_dominance_pruning"), opts.get<bool>("loes"),
+            pgh, opts.get<double>("max_time_dominance_pruning"), opts.get<PDBOptions>("variant"),
             get_heuristic_arguments_from_options(opts));
     }
 };
