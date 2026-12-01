@@ -2,7 +2,7 @@
 #define PDBS_ZERO_ONE_PDBS_H
 
 #include "types.h"
-#include "loes_pdb.h"
+#include "pdb_enums.h"
 
 class State;
 class TaskProxy;
@@ -15,7 +15,7 @@ namespace pdbs {
 class ZeroOnePDBs {
     PDBCollection pattern_databases;
 public:
-    ZeroOnePDBs(const TaskProxy &task_proxy, const PatternCollection &patterns, bool use_loes = false);
+    ZeroOnePDBs(const TaskProxy &task_proxy, const PatternCollection &patterns, PDBOptions pdb_option = PDBOptions::ARRAY);
     ~ZeroOnePDBs() = default;
 
     int get_value(const State &state) const;

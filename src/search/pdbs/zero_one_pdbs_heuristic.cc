@@ -1,4 +1,5 @@
 #include "zero_one_pdbs_heuristic.h"
+#include "pdb_enums.h"
 
 #include "../plugins/plugin.h"
 #include "../utils/markup.h"
@@ -10,21 +11,21 @@ using namespace std;
 namespace pdbs {
 static ZeroOnePDBs get_zero_one_pdbs_from_generator(
     const shared_ptr<AbstractTask> &task,
-    const shared_ptr<PatternCollectionGenerator> &pattern_generator, bool use_loes) {
+    const shared_ptr<PatternCollectionGenerator> &pattern_generator, PDBOptions pdb_option) {
     PatternCollectionInformation pattern_collection_info =
         pattern_generator->generate(task);
     shared_ptr<PatternCollection> patterns =
         pattern_collection_info.get_patterns();
     TaskProxy task_proxy(*task);
-    return ZeroOnePDBs(task_proxy, *patterns, use_loes);
+    return ZeroOnePDBs(task_proxy, *patterns, pdb_option);
 }
 
 ZeroOnePDBsHeuristic::ZeroOnePDBsHeuristic(
     const shared_ptr<AbstractTask> &task,
     const shared_ptr<PatternCollectionGenerator> &patterns,
-    bool use_loes, bool cache_estimates, const string &description, utils::Verbosity verbosity)
+    PDBOptions pdb_option, bool cache_estimates, const string &description, utils::Verbosity verbosity)
     : Heuristic(task, cache_estimates, description, verbosity),
-      zero_one_pdbs(get_zero_one_pdbs_from_generator(task, patterns, use_loes)) {
+      zero_one_pdbs(get_zero_one_pdbs_from_generator(task, patterns, pdb_option)) {
 }
 
 int ZeroOnePDBsHeuristic::compute_heuristic(const State &ancestor_state) {
@@ -95,8 +96,8 @@ public:
 
         add_option<shared_ptr<TaskIndependentPatternCollectionGenerator>>(
             "patterns", "pattern generation method", "systematic(1)");
+        add_pdb_options_to_feature(*this);
         add_heuristic_options_to_feature(*this, "zopdbs");
-        add_option<bool>("loes", "store the PDBs as LOES", "false");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");
@@ -114,7 +115,7 @@ public:
             ZeroOnePDBsHeuristic, Evaluator>(
             opts.get<shared_ptr<TaskIndependentPatternCollectionGenerator>>(
                 "patterns"),
-                opts.get<bool>("loes"),
+                opts.get<PDBOptions>("variant"),
                 get_heuristic_arguments_from_options(opts));
     }
 };

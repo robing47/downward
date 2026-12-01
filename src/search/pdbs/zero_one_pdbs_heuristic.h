@@ -3,6 +3,7 @@
 
 #include "pattern_generator.h"
 #include "zero_one_pdbs.h"
+#include "pdb_enums.h"
 
 #include "../heuristic.h"
 
@@ -17,7 +18,7 @@ public:
     ZeroOnePDBsHeuristic(
         const std::shared_ptr<AbstractTask> &task,
         const std::shared_ptr<PatternCollectionGenerator> &patterns,
-        bool use_loes, bool cache_estimates, const std::string &name,
+        PDBOptions pdb_option, bool cache_estimates, const std::string &name,
         utils::Verbosity verbosity);
 };
 }
