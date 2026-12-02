@@ -43,7 +43,6 @@ int LOES::member_index(const std::vector<bool> &state) const{
   return a-b-1;
 }
 
-//Adds a new state to the LOES (Algo 3 to double check). States must be added in ascending order
 void LOES::add_state(const std::vector<bool> &state, int value) {
   add_state(state);
   loes_values.push_back(value);

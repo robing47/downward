@@ -8,7 +8,7 @@
 
 namespace pdbs {
 
-extern void add_pdb_options_to_feature(plugins::Feature &feature){
+void add_pdb_options_to_feature(plugins::Feature &feature){
     feature.add_option<pdbs::PDBOptions>("variant", "how the pdb is stored", "array");
 }
 

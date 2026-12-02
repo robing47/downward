@@ -48,7 +48,7 @@ std::vector<bool> IRLOESPatternDatabase::index_to_bits(int index) const{
     return bits;
 }
 
-//builds the loes in sets. h-values are counted and listed in descending order based on their count (for optimization reasons)
+//builds the loes in sets. h-values are counted and listed in descending order based on their count
 void IRLOESPatternDatabase::build_sets(const std::vector<int> &distances){
     std::unordered_map<int, int> count;
     for (int h : distances){
@@ -57,7 +57,7 @@ void IRLOESPatternDatabase::build_sets(const std::vector<int> &distances){
         else{
             count[h] = 1;}
 	}
-	//order the sets, large to small (default left out)
+
 	std::vector<std::pair<int,int>> order;
 	for (auto &[h,c]: count){
 	if (h != default_value){
@@ -67,8 +67,6 @@ void IRLOESPatternDatabase::build_sets(const std::vector<int> &distances){
 	//h_to_loes_sets maps each h-value to the position in the sets/set_values array
 	std::unordered_map<int, int> h_to_loes_sets;
 
-	//create empty loes for every h-value and store the h-value in set_values
-	//store mapping h-value->pos in h_to_loes_sets
 	for (size_t i = 0; i < order.size(); i++){
 		int h = order[i].second;
 		set_values.push_back(h);
@@ -76,7 +74,6 @@ void IRLOESPatternDatabase::build_sets(const std::vector<int> &distances){
 		h_to_loes_sets[h] = i;
 	}
 
-	//add the states to the loes (default values are skipped)
 	for (size_t i = 0; i < distances.size(); i++){
 		int h = distances[i];
 		if (h != default_value){
@@ -85,7 +82,6 @@ void IRLOESPatternDatabase::build_sets(const std::vector<int> &distances){
 		}
 	}
 
-	//build every loes in sets
 	for (LOES &loes: sets){
 		loes.finalize_LOES();
 	}}

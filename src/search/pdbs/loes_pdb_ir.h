@@ -13,8 +13,8 @@ class IRLOESPatternDatabase : public PatternDatabase {
     std::vector<int> needed_bits;
     int num_bits;
     int default_value;
-    std::vector<int> set_values;
-    std::vector<LOES> sets;
+    std::vector<int> set_values; //h-values of each set
+    std::vector<LOES> sets; //one loes per h-value
 
 public:
     IRLOESPatternDatabase(Projection &&projection, const std::vector<int> &distances);

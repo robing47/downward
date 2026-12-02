@@ -18,7 +18,7 @@ enum class PDBOptions {
 
 class PatternDatabase;
 
-extern void add_pdb_options_to_feature(plugins::Feature &feature);
+void add_pdb_options_to_feature(plugins::Feature &feature);
 
 std::shared_ptr<PatternDatabase> make_pattern_database(const std::shared_ptr<PatternDatabase> &pdb, PDBOptions pdb_option);
 }
