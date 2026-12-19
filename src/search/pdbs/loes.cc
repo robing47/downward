@@ -2,6 +2,8 @@
 #include <cassert>
 #include <vector>
 #include <iostream>
+#include <bit>
+#include <cstdint>
 
 namespace pdbs {
 
@@ -63,11 +65,21 @@ int LOES::simple_rank(int offset) const{
 //This method concatenates the bits in treelevels into one consecutive bit string. The result is the finished LOES. It also records where each level starts (in level_offsets)
 void LOES::finalize_LOES() {
   for (int i = 0; i < num_bits; i++) {
-    level_offsets.push_back(finished_LOES.size()); //builds the level_offsets vector which is needed for the member_index function
-    //finished_LOES.size() is exactly the position where the next level will start
-    finished_LOES.insert(finished_LOES.end(), treelevels[i].begin(), treelevels[i].end()); //concatenates the bit string level by level
+    level_offsets.push_back(finished_LOES.size());
+    finished_LOES.insert(finished_LOES.end(), treelevels[i].begin(), treelevels[i].end());
   }
     treelevels.clear();
+
+    size_t nmr_words = (finished_LOES.size() + 63) / 64;
+    loes_words.assign(nmr_words, 0);
+
+	for (size_t i = 0; i<finished_LOES.size(); i++){
+		if(finished_LOES[i]){
+		size_t word_index = i/64;
+		size_t bit_index = i%64;
+		uint64_t mask = uint64_t(1)<<bit_index;
+		loes_words[word_index] |= mask;}
+	}
     rank_index();
 }
 
@@ -117,6 +129,8 @@ void LOES::rank_index() {
     }
     */
 }
+
+/*
 //computes the rank from position to/with offset.
 int LOES::compute_rank(int offset) const {
     //std::cout<<"enters function"<<std::endl;
@@ -135,6 +149,23 @@ int LOES::compute_rank(int offset) const {
         }
     }
     return rank;
+}
+*/
+
+int LOES::compute_rank(int offset) const {
+	size_t nr_subblock = offset>>9;
+	size_t nr_block = offset>>16;
+
+	uint64_t rank = block_index[nr_block] + subblock_index[nr_subblock];
+	size_t word = nr_subblock<<3;
+	size_t last_word = offset>>6;
+
+	for(size_t i = word; i < last_word; i++){
+		rank += std::popcount(loes_words[i]);}
+
+	size_t bit = offset&63;
+	rank += std::popcount(loes_words[last_word] << (63-bit));
+	return static_cast<int>(rank);
 }
 
 bool LOES::contains_state(const std::vector<bool> &state) const {

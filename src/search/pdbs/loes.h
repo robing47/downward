@@ -15,6 +15,7 @@ class LOES{
   	std::vector<uint64_t> block_index;	//counts how many 1's lie before block[i]
   	std::vector<uint16_t> subblock_index; //counts how many 1's lie from the beginning of the block until subblock[i]
   	void rank_index();
+    std::vector<uint64_t> loes_words;
 
 public:
   	int path_offset(const std::vector<bool> &state) const;
