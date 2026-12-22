@@ -63,6 +63,7 @@ int LOES::simple_rank(int offset) const{
 }
 
 //This method concatenates the bits in treelevels into one consecutive bit string. The result is the finished LOES. It also records where each level starts (in level_offsets)
+//it also determines how many 64 bit blocks are needed to represent the LOES and sets the bits in these blocks accordingly
 void LOES::finalize_LOES() {
   for (int i = 0; i < num_bits; i++) {
     level_offsets.push_back(finished_LOES.size());
@@ -70,15 +71,16 @@ void LOES::finalize_LOES() {
   }
     treelevels.clear();
 
-    size_t nmr_words = (finished_LOES.size() + 63) / 64;
-    loes_words.assign(nmr_words, 0);
+    size_t nmr_word = (finished_LOES.size() + 63) / 64;
+    loes_bits.assign(nmr_word, 0);
 
 	for (size_t i = 0; i<finished_LOES.size(); i++){
 		if(finished_LOES[i]){
 		size_t word_index = i/64;
 		size_t bit_index = i%64;
-		uint64_t mask = uint64_t(1)<<bit_index;
-		loes_words[word_index] |= mask;}
+                uint64_t one = 1;
+		uint64_t bit_pos = one<<bit_index;
+		loes_bits[word_index] |= bit_pos;}
 	}
     rank_index();
 }
@@ -110,7 +112,7 @@ void LOES::rank_index() {
     uint64_t total = 0;
     uint64_t start_block = 0;
 
-    for (int i = 0; i < finished_LOES.size(); i++) {
+    for (size_t i = 0; i < finished_LOES.size(); i++) {
         if (i % bits_per_block == 0) {
             block_index.push_back(total);
             start_block = total;
@@ -152,19 +154,24 @@ int LOES::compute_rank(int offset) const {
 }
 */
 
+//computes the rank to/with offset.
 int LOES::compute_rank(int offset) const {
-	size_t nr_subblock = offset>>9;
-	size_t nr_block = offset>>16;
+        int bits_per_block = 1 << 16;
+        int bits_per_subblock = 512;
+        int nr_subblock = offset/bits_per_subblock;
+        int nr_block = offset/bits_per_block;
 
-	uint64_t rank = block_index[nr_block] + subblock_index[nr_subblock];
-	size_t word = nr_subblock<<3;
-	size_t last_word = offset>>6;
+        uint64_t rank = block_index[nr_block] + subblock_index[nr_subblock];
 
-	for(size_t i = word; i < last_word; i++){
-		rank += std::popcount(loes_words[i]);}
+        size_t first_word = nr_subblock * 8;
+	size_t last_word = offset/64;
 
-	size_t bit = offset&63;
-	rank += std::popcount(loes_words[last_word] << (63-bit));
+	for(size_t i = first_word; i < last_word; i++){
+		rank += std::popcount(loes_bits[i]);}
+
+	size_t bit = offset%64;
+        uint64_t leftover_bits = loes_bits[last_word] << (63-bit);
+	rank += std::popcount(leftover_bits);
 	return static_cast<int>(rank);
 }
 
