@@ -110,15 +110,12 @@ std::vector<bool> LOESPatternDatabase::state_to_bits(const std::vector<int> &sta
 	const Pattern &pattern = proj.get_pattern();
 	int k = pattern.size();
 	for (int i = k - 1; i >= 0; i--){
-		//pattern[i] gives nmr of i-th pattern variable in pattern
-		//state[] gives the value of the i-th pattern variable in the real state
 		int value = state[pattern[i]];
 		for (int b = needed_bits[i] - 1; b >= 0; b--){
 			bool bit = (value >> b) & 1;
 			bits.push_back(bit);}}
 		return bits;}
 
-//will be called by the pdb heuristics
 int LOESPatternDatabase::get_value(const std::vector<int> &state) const {
     return loes.get_value(state_to_bits(state), default_value);
 }}
