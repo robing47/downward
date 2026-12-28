@@ -3,6 +3,7 @@
 #include "pattern_database.h"
 #include "types.h"
 #include "../utils/logging.h"
+#include "loes_pdb.h"
 
 
 #include <cassert>
@@ -56,4 +57,30 @@ std::vector<bool> compute_mutex_states(const TaskProxy &task_proxy, const Projec
         }
         }
 return mutex_state;
-}}
+}
+
+void log_mutex(const TaskProxy &task_proxy, const PatternDatabase &pdb){
+    std::vector<bool> mutex_states = compute_mutex_states(task_proxy, pdb.get_projection());
+    const std::vector<int> &distances = pdb.get_distances();
+    int default_value = get_default_value(distances);
+
+    int nmr_mutex = 0;
+    int nmr_mutex_non_default = 0;
+    int nmr_non_default = 0;
+
+    for (size_t i = 0; i < distances.size(); i++){
+    bool non_default = distances[i] != default_value;
+    if (non_default){
+    nmr_non_default++;}
+
+    if(mutex_states[i]){
+        nmr_mutex++;
+       if(non_default){nmr_mutex_non_default++;}
+    }
+}
+utils::g_log<<"abstract states = "<<distances.size()<<", "<<"violate a mutex= "<<nmr_mutex<<
+             ", "<< "stored states without default= "<<nmr_non_default<< ", " << "stored mutexes= "
+            <<nmr_mutex_non_default<< std::endl;
+
+}
+}

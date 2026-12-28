@@ -7,9 +7,14 @@ class TaskProxy;
 
 namespace pdbs {
 class Projection;
+class PatternDatabase;
 
 std::vector<bool> compute_mutex_states(const TaskProxy &task_proxy,
                                        const Projection &projection);
+
+void log_mutex(const TaskProxy &task_proxy, const PatternDatabase &pdb);
+
+
 }
 
 #endif

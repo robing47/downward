@@ -5,6 +5,7 @@
 #include "loes_pdb.h"
 #include "loes_pdb_ir.h"
 #include "pdb_enums.h"
+#include "mutexes.h"
 
 #include <limits>
 #include <memory>
@@ -24,8 +25,10 @@ PDBHeuristic::PDBHeuristic(
     const shared_ptr<PatternGenerator> &pattern, PDBOptions pdb_option, bool cache_estimates,
     const string &description, utils::Verbosity verbosity)
     : Heuristic(task, cache_estimates, description, verbosity),
-      pdb(make_pattern_database(get_pdb_from_generator(task, pattern), pdb_option))
-{}
+      pdb(get_pdb_from_generator(task, pattern))
+{
+    log_mutex(task_proxy, *pdb);
+    pdb = make_pattern_database(pdb, pdb_option);}
 
 int PDBHeuristic::compute_heuristic(const State &ancestor_state) {
     State state = convert_ancestor_state(ancestor_state);

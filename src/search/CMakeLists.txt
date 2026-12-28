@@ -972,6 +972,7 @@ create_fast_downward_library(
         pdbs/zero_one_pdbs
         pdbs/zero_one_pdbs_heuristic
         pdbs/loes
+        pdbs/mutexes
     DEPENDS
         causal_graph
         max_cliques
