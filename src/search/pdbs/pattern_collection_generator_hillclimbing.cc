@@ -659,7 +659,7 @@ public:
 
         return components::make_auto_task_independent_component<
             CanonicalPDBsHeuristic, Evaluator>(
-            pgh, opts.get<double>("max_time_dominance_pruning"), opts.get<PDBOptions>("variant"),
+            pgh, opts.get<double>("max_time_dominance_pruning"), opts.get<PDBOptions>("variant"), opts.get<bool>("mutexes"),
             get_heuristic_arguments_from_options(opts));
     }
 };

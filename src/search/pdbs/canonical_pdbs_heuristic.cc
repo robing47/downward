@@ -6,6 +6,7 @@
 #include "utils.h"
 #include "loes_pdb.h"
 #include "pdb_enums.h"
+#include "mutexes.h"
 
 #include "../plugins/plugin.h"
 #include "../utils/logging.h"
@@ -22,7 +23,7 @@ namespace pdbs {
 static CanonicalPDBs get_canonical_pdbs(
     const shared_ptr<AbstractTask> &task,
     const shared_ptr<PatternCollectionGenerator> &pattern_generator,
-    double max_time_dominance_pruning, PDBOptions pdb_option, utils::LogProxy &log) {
+    double max_time_dominance_pruning, PDBOptions pdb_option, bool use_mutexes, utils::LogProxy &log) {
     utils::Timer timer;
     if (log.is_at_least_normal()) {
         log << "Initializing canonical PDB heuristic..." << endl;
@@ -36,13 +37,12 @@ static CanonicalPDBs get_canonical_pdbs(
       computed before) so that their computation is not taken into account
       for dominance pruning time.
     */
-    bool platzhalter = false;
     shared_ptr<PDBCollection> pdbs = make_shared<PDBCollection>();
     if (pdb_option != PDBOptions::ARRAY) {
         TaskProxy task_proxy = pattern_collection_info.get_task_proxy();
 
         for (const Pattern &pattern : *patterns) {
-            pdbs->push_back(make_pattern_database(compute_pdb(task_proxy, pattern),pdb_option, task_proxy, platzhalter));
+            pdbs->push_back(make_pattern_database(compute_pdb(task_proxy, pattern),pdb_option, task_proxy, use_mutexes));
         }
         pattern_collection_info.set_pdbs(pdbs);
     }else {
@@ -74,11 +74,11 @@ static CanonicalPDBs get_canonical_pdbs(
 CanonicalPDBsHeuristic::CanonicalPDBsHeuristic(
     const shared_ptr<AbstractTask> &task,
     const shared_ptr<PatternCollectionGenerator> &patterns,
-    double max_time_dominance_pruning, PDBOptions pdb_option,
+    double max_time_dominance_pruning, PDBOptions pdb_option, bool use_mutexes,
     bool cache_estimates, const string &description, utils::Verbosity verbosity)
     : Heuristic(task, cache_estimates, description, verbosity),
       canonical_pdbs(
-          get_canonical_pdbs(task, patterns, max_time_dominance_pruning, pdb_option, log)) {
+          get_canonical_pdbs(task, patterns, max_time_dominance_pruning, pdb_option, use_mutexes, log)) {
 }
 
 int CanonicalPDBsHeuristic::compute_heuristic(const State &ancestor_state) {
@@ -102,10 +102,11 @@ void add_canonical_pdbs_options_to_feature(plugins::Feature &feature) {
     add_pdb_options_to_feature(feature);
 }
 
-tuple<double, PDBOptions> get_canonical_pdbs_arguments_from_options(
+tuple<double, PDBOptions, bool> get_canonical_pdbs_arguments_from_options(
     const plugins::Options &opts) {
     return make_tuple(opts.get<double>("max_time_dominance_pruning"),
-            opts.get<PDBOptions>("variant"));
+            opts.get<PDBOptions>("variant"),
+            opts.get<bool>("mutexes"));
 }
 
 class CanonicalPDBsHeuristicFeature
