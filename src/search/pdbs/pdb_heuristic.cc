@@ -28,7 +28,7 @@ PDBHeuristic::PDBHeuristic(
     : Heuristic(task, cache_estimates, description, verbosity),
       pdb(get_pdb_from_generator(task, pattern))
 {
-    log_mutex(task_proxy, *pdb);
+    log_mutex(task_proxy, *pdb, use_mutexes);
     pdb = make_pattern_database(pdb, pdb_option, task_proxy, use_mutexes);}
 
 int PDBHeuristic::compute_heuristic(const State &ancestor_state) {

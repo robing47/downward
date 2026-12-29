@@ -59,7 +59,8 @@ std::vector<bool> compute_mutex_states(const TaskProxy &task_proxy, const Projec
 return mutex_state;
 }
 
-void log_mutex(const TaskProxy &task_proxy, const PatternDatabase &pdb){
+void log_mutex(const TaskProxy &task_proxy, const PatternDatabase &pdb, bool use_mutex){
+    if(use_mutex){
     std::vector<bool> mutex_states = compute_mutex_states(task_proxy, pdb.get_projection());
     const std::vector<int> &distances = pdb.get_distances();
     int default_value = get_default_value(distances);
@@ -81,6 +82,6 @@ void log_mutex(const TaskProxy &task_proxy, const PatternDatabase &pdb){
 utils::g_log<<"abstract states = "<<distances.size()<<", "<<"violate a mutex= "<<nmr_mutex<<
              ", "<< "stored states without default= "<<nmr_non_default<< ", " << "stored mutexes= "
             <<nmr_mutex_non_default<< std::endl;
-
+}
 }
 }
