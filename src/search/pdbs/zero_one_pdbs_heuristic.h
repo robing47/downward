@@ -18,7 +18,7 @@ public:
     ZeroOnePDBsHeuristic(
         const std::shared_ptr<AbstractTask> &task,
         const std::shared_ptr<PatternCollectionGenerator> &patterns,
-        PDBOptions pdb_option, bool cache_estimates, const std::string &name,
+        PDBOptions pdb_option, bool use_mutexes, bool cache_estimates, const std::string &name,
         utils::Verbosity verbosity);
 };
 }

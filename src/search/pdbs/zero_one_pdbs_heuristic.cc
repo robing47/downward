@@ -11,21 +11,21 @@ using namespace std;
 namespace pdbs {
 static ZeroOnePDBs get_zero_one_pdbs_from_generator(
     const shared_ptr<AbstractTask> &task,
-    const shared_ptr<PatternCollectionGenerator> &pattern_generator, PDBOptions pdb_option) {
+    const shared_ptr<PatternCollectionGenerator> &pattern_generator, PDBOptions pdb_option, bool use_mutexes) {
     PatternCollectionInformation pattern_collection_info =
         pattern_generator->generate(task);
     shared_ptr<PatternCollection> patterns =
         pattern_collection_info.get_patterns();
     TaskProxy task_proxy(*task);
-    return ZeroOnePDBs(task_proxy, *patterns, pdb_option);
+    return ZeroOnePDBs(task_proxy, *patterns, pdb_option, use_mutexes);
 }
 
 ZeroOnePDBsHeuristic::ZeroOnePDBsHeuristic(
     const shared_ptr<AbstractTask> &task,
     const shared_ptr<PatternCollectionGenerator> &patterns,
-    PDBOptions pdb_option, bool cache_estimates, const string &description, utils::Verbosity verbosity)
+    PDBOptions pdb_option, bool use_mutexes, bool cache_estimates, const string &description, utils::Verbosity verbosity)
     : Heuristic(task, cache_estimates, description, verbosity),
-      zero_one_pdbs(get_zero_one_pdbs_from_generator(task, patterns, pdb_option)) {
+      zero_one_pdbs(get_zero_one_pdbs_from_generator(task, patterns, pdb_option, use_mutexes)) {
 }
 
 int ZeroOnePDBsHeuristic::compute_heuristic(const State &ancestor_state) {
@@ -116,6 +116,7 @@ public:
             opts.get<shared_ptr<TaskIndependentPatternCollectionGenerator>>(
                 "patterns"),
                 opts.get<PDBOptions>("variant"),
+                opts.get<bool>("mutexes"),
                 get_heuristic_arguments_from_options(opts));
     }
 };
