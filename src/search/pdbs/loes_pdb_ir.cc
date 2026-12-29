@@ -64,7 +64,6 @@ void IRLOESPatternDatabase::build_sets(const std::vector<int> &distances){
 	order.push_back(std::make_pair(c,h));}}
 	std::sort(order.begin(), order.end(), std::greater<>());
 
-	//h_to_loes_sets maps each h-value to the position in the sets/set_values array
 	std::unordered_map<int, int> h_to_loes_sets;
 
 	for (size_t i = 0; i < order.size(); i++){

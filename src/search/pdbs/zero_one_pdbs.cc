@@ -26,10 +26,11 @@ ZeroOnePDBs::ZeroOnePDBs(
     for (OperatorProxy op : operators)
         remaining_operator_costs.push_back(op.get_cost());
 
+    bool platzhalter = false;
     pattern_databases.reserve(patterns.size());
     for (const Pattern &pattern : patterns) {
         shared_ptr<PatternDatabase> pdb = make_pattern_database(
-            compute_pdb(task_proxy, pattern, remaining_operator_costs), pdb_option);
+            compute_pdb(task_proxy, pattern, remaining_operator_costs), pdb_option, task_proxy, platzhalter);
 
         /* Set cost of relevant operators to 0 for further iterations
            (action cost partitioning). */

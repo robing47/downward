@@ -36,13 +36,13 @@ static CanonicalPDBs get_canonical_pdbs(
       computed before) so that their computation is not taken into account
       for dominance pruning time.
     */
-
+    bool platzhalter = false;
     shared_ptr<PDBCollection> pdbs = make_shared<PDBCollection>();
     if (pdb_option != PDBOptions::ARRAY) {
         TaskProxy task_proxy = pattern_collection_info.get_task_proxy();
 
         for (const Pattern &pattern : *patterns) {
-            pdbs->push_back(make_pattern_database(compute_pdb(task_proxy, pattern),pdb_option));
+            pdbs->push_back(make_pattern_database(compute_pdb(task_proxy, pattern),pdb_option, task_proxy, platzhalter));
         }
         pattern_collection_info.set_pdbs(pdbs);
     }else {

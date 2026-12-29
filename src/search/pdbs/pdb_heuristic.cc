@@ -22,13 +22,14 @@ static shared_ptr<PatternDatabase> get_pdb_from_generator(
 
 PDBHeuristic::PDBHeuristic(
     const shared_ptr<AbstractTask> &task,
-    const shared_ptr<PatternGenerator> &pattern, PDBOptions pdb_option, bool cache_estimates,
+    const shared_ptr<PatternGenerator> &pattern, PDBOptions pdb_option,
+    bool use_mutexes, bool cache_estimates,
     const string &description, utils::Verbosity verbosity)
     : Heuristic(task, cache_estimates, description, verbosity),
       pdb(get_pdb_from_generator(task, pattern))
 {
     log_mutex(task_proxy, *pdb);
-    pdb = make_pattern_database(pdb, pdb_option);}
+    pdb = make_pattern_database(pdb, pdb_option, task_proxy, use_mutexes);}
 
 int PDBHeuristic::compute_heuristic(const State &ancestor_state) {
     State state = convert_ancestor_state(ancestor_state);
@@ -87,6 +88,7 @@ public:
             PDBHeuristic, Evaluator>(
             opts.get<shared_ptr<TaskIndependentPatternGenerator>>("pattern"),
 			opts.get<PDBOptions>("variant"),
+            opts.get<bool>("mutexes"),
             get_heuristic_arguments_from_options(opts));
     }
 };

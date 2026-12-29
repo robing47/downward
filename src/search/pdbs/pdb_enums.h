@@ -4,6 +4,7 @@
 #include <memory>
 
 //heuristic.h/.cc schauen
+class TaskProxy;
 
 namespace plugins {
 class Feature;
@@ -20,7 +21,8 @@ class PatternDatabase;
 
 void add_pdb_options_to_feature(plugins::Feature &feature);
 
-std::shared_ptr<PatternDatabase> make_pattern_database(const std::shared_ptr<PatternDatabase> &pdb, PDBOptions pdb_option);
+std::shared_ptr<PatternDatabase> make_pattern_database(const std::shared_ptr<PatternDatabase> &pdb, PDBOptions pdb_option, const TaskProxy &task_proxy, bool use_mutexes);
+
 }
 
 

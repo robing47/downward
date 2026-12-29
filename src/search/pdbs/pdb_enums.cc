@@ -4,16 +4,23 @@
 #include "pattern_database.h"
 #include "../plugins/plugin.h"
 #include "../utils/logging.h"
+#include "mutexes.h"
+#include "../task_proxy.h"
 
 
 namespace pdbs {
 
 void add_pdb_options_to_feature(plugins::Feature &feature){
     feature.add_option<pdbs::PDBOptions>("variant", "how the pdb is stored", "array");
+    feature.add_option<bool>("mutexes", "do not store abstract states that violate a mutex (only for loes variants)", "false");
 }
 
-std::shared_ptr<PatternDatabase> make_pattern_database(const std::shared_ptr<PatternDatabase> &pdb, PDBOptions pdb_option) {
-    switch (pdb_option) {
+std::shared_ptr<PatternDatabase> make_pattern_database(const std::shared_ptr<PatternDatabase> &pdb, PDBOptions pdb_option, const TaskProxy &task_proxy, bool use_mutexes) {
+std::vector<bool> mutex_states;
+if (use_mutexes && pdb_option != PDBOptions::ARRAY) {
+    mutex_states = compute_mutex_states(task_proxy, pdb->get_projection());
+}
+switch (pdb_option) {
     case PDBOptions::ARRAY:
 	utils::g_log << "using array"<<std::endl;
         return pdb;
