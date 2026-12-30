@@ -16,12 +16,12 @@
 
 
 namespace pdbs{
-IRLOESPatternDatabase::IRLOESPatternDatabase(Projection &&projection, const std::vector<int> &distances)
+IRLOESPatternDatabase::IRLOESPatternDatabase(Projection &&projection, const std::vector<int> &distances, const std::vector<bool> &mutex_states)
     : PatternDatabase(std::move(projection), std::vector<int>()),
     needed_bits(calculate_bits(get_projection())),
     num_bits(sum_bits(needed_bits)),
-    default_value(get_default_value(distances)){
-	build_sets(distances);}
+    default_value(get_default_value(distances, mutex_states)){
+	build_sets(distances, mutex_states);}
 
 //index and state to bits are the same as in loes_pdb
 std::vector<bool> IRLOESPatternDatabase::state_to_bits(const std::vector<int> &state) const{
@@ -49,9 +49,13 @@ std::vector<bool> IRLOESPatternDatabase::index_to_bits(int index) const{
 }
 
 //builds the loes in sets. h-values are counted and listed in descending order based on their count
-void IRLOESPatternDatabase::build_sets(const std::vector<int> &distances){
+void IRLOESPatternDatabase::build_sets(const std::vector<int> &distances, const std::vector<bool> &mutex_states){
     std::unordered_map<int, int> count;
-    for (int h : distances){
+    for (size_t i = 0; i < distances.size(); i++){
+
+		if(!mutex_states.empty() && mutex_states[i]){
+            continue;}
+		int h = distances[i];
         if (count.contains(h)){
             count[h] = count[h] + 1;}
         else{
@@ -74,6 +78,8 @@ void IRLOESPatternDatabase::build_sets(const std::vector<int> &distances){
 	}
 
 	for (size_t i = 0; i < distances.size(); i++){
+		if (!mutex_states.empty() && mutex_states[i]){
+		continue;}
 		int h = distances[i];
 		if (h != default_value){
 		int index = h_to_loes_sets[h];

@@ -26,11 +26,11 @@ switch (pdb_option) {
         return pdb;
     case PDBOptions::LOES:
 	utils::g_log << "using standard loes"<<std::endl;
-        return std::make_shared<LOESPatternDatabase>(Projection(pdb->get_projection()), pdb->get_distances());
+        return std::make_shared<LOESPatternDatabase>(Projection(pdb->get_projection()), pdb->get_distances(), mutex_states);
 
     case PDBOptions::LOES_IR:
 	utils::g_log << "using inverse relation variant loes"<<std::endl;
-        return std::make_shared<IRLOESPatternDatabase>(Projection(pdb->get_projection()), pdb->get_distances());
+        return std::make_shared<IRLOESPatternDatabase>(Projection(pdb->get_projection()), pdb->get_distances(), mutex_states);
     }
 
     return pdb;

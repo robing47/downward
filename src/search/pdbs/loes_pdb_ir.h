@@ -17,8 +17,8 @@ class IRLOESPatternDatabase : public PatternDatabase {
     std::vector<LOES> sets; //one loes per h-value
 
 public:
-    IRLOESPatternDatabase(Projection &&projection, const std::vector<int> &distances);
-    void build_sets(const std::vector<int> &distances);
+    IRLOESPatternDatabase(Projection &&projection, const std::vector<int> &distances, const std::vector<bool> &mutex_states={});
+    void build_sets(const std::vector<int> &distances, const std::vector<bool> &mutex_states);
     std::vector<bool> index_to_bits(int index) const;
     std::vector<bool> state_to_bits(const std::vector<int> &state) const;
     int get_value(const std::vector<int> &state) const override;
