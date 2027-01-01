@@ -16,6 +16,8 @@ class LOES{
   	std::vector<uint16_t> subblock_index; //counts how many 1's lie from the beginning of the block until subblock[i]
   	void rank_index();
         std::vector<uint64_t> loes_bits;
+        size_t loes_size = 0;
+        bool get_bit(size_t i) const;
 
 public:
   	int path_offset(const std::vector<bool> &state) const;
@@ -32,10 +34,13 @@ public:
 
 	int get_rank_index() const{
 	return (8*block_index.size()) + (2*subblock_index.size());}
+
+        size_t get_rank_index_bytes() const{
+        return block_index.size() * sizeof(uint64_t) + subblock_index.size() * sizeof(uint16_t);}
 	int compute_rank(int offset) const;
 
   	//these two getter methods are needed for benchmarking
-  	int get_finished_loes_size() const{return finished_LOES.size();}
+  	size_t get_finished_loes_size() const{return loes_size;}
   	int get_loes_values_size() const{return loes_values.size();}
 };}
 

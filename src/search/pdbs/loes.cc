@@ -11,10 +11,18 @@ LOES::LOES(int num_bits) : num_bits(num_bits), treelevels(num_bits), has_states(
   assert(num_bits>0);
 }
 
+bool LOES::get_bit(size_t i) const {
+    size_t word_index = i / 64;
+    size_t bit_index = i % 64;
+    uint64_t one = 1;
+    uint64_t bit_pos = one << bit_index;
+    bool result = (loes_bits[word_index] & bit_pos) != 0;
+    return result;
+}
 //The path_offset function (algo 1) navigates through the LOES and checks if state represents a valid path.
 //It returns the offset if its a valid path and -1 if not
 int LOES::path_offset(const std::vector<bool> &state) const{
-  if (finished_LOES.empty()) {
+  if (loes_size == 0) {
     return -1;
   }
   int offset = 0;
@@ -22,7 +30,7 @@ int LOES::path_offset(const std::vector<bool> &state) const{
     if (state[depth]) {
       offset++;
     }
-    if (finished_LOES[offset]) {
+    if (get_bit(offset)) {
       if (depth == num_bits-1) {
         return offset;
       }else {
@@ -83,6 +91,9 @@ void LOES::finalize_LOES() {
 		loes_bits[word_index] |= bit_pos;}
 	}
     rank_index();
+    loes_size = finished_LOES.size();
+    finished_LOES.clear();
+    finished_LOES.shrink_to_fit();
 }
 
 //returns the finished_LOES for testing

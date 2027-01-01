@@ -22,7 +22,7 @@ if (use_mutexes && pdb_option != PDBOptions::ARRAY) {
 }
 switch (pdb_option) {
     case PDBOptions::ARRAY:
-	utils::g_log << "using array"<<std::endl;
+	utils::g_log << "array pdb: states = "<<pdb->get_size()<<" array_bytes = " << 4L * pdb->get_size()<<std::endl;
         return pdb;
     case PDBOptions::LOES:
 	utils::g_log << "using standard loes"<<std::endl;

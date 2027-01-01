@@ -89,7 +89,14 @@ void IRLOESPatternDatabase::build_sets(const std::vector<int> &distances, const 
 
 	for (LOES &loes: sets){
 		loes.finalize_LOES();
-	}}
+	}
+
+    size_t loes_bytes = 4 * set_values.size();
+    for (const LOES &loes: sets){
+    loes_bytes += (loes.get_finished_loes_size()+7) / 8 + loes.get_rank_index_bytes();}
+    utils::g_log << "ir loes pdb: states = "<< distances.size() << " sets = " << sets.size() << " array_bytes = " << 4L * distances.size()
+                 << " loes_bytes = " << loes_bytes << std::endl;
+    }
 
 int IRLOESPatternDatabase::get_value(const std::vector<int> &state) const{
 	std::vector<bool> state_bits = state_to_bits(state);
